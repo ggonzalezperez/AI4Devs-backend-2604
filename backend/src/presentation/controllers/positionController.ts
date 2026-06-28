@@ -3,10 +3,10 @@ import { getCandidatesByPosition } from '../../application/services/positionServ
 
 export const getCandidatesByPositionController = async (req: Request, res: Response) => {
     try {
-        const positionId = parseInt(req.params.id);
-        if (isNaN(positionId)) {
+        if (!/^\d+$/.test(req.params.id)) {
             return res.status(400).json({ error: 'Invalid position ID format' });
         }
+        const positionId = Number(req.params.id);
 
         const candidates = await getCandidatesByPosition(positionId);
         if (candidates === null) {

@@ -43,8 +43,7 @@ describe('getCandidatesByPosition', () => {
                 applicationId: 10,
                 candidateId: 1,
                 fullName: 'John Doe',
-                currentInterviewStep: 2,
-                currentInterviewStepName: 'Technical Interview',
+                currentInterviewStep: { id: 2, name: 'Technical Interview' },
                 averageScore: 4.5,
             },
         ]);

@@ -1,6 +1,18 @@
 import { Request, Response } from 'express';
 import { addCandidate, findCandidateById, updateCandidateStage as updateCandidateStageService } from '../../application/services/candidateService';
 
+// Acepta solo enteros estrictos (number entero o string compuesta solo por
+// dígitos). Devuelve null para valores como "1abc", "3.7" o no numéricos.
+const parseStrictInteger = (value: unknown): number | null => {
+    if (typeof value === 'number') {
+        return Number.isInteger(value) ? value : null;
+    }
+    if (typeof value === 'string' && /^\d+$/.test(value)) {
+        return Number(value);
+    }
+    return null;
+};
+
 export const addCandidateController = async (req: Request, res: Response) => {
     try {
         const candidateData = req.body;
@@ -33,30 +45,43 @@ export const getCandidateById = async (req: Request, res: Response) => {
 
 export const updateCandidateStage = async (req: Request, res: Response) => {
     try {
-        const candidateId = parseInt(req.params.id);
-        if (isNaN(candidateId)) {
+        const candidateId = parseStrictInteger(req.params.id);
+        if (candidateId === null) {
             return res.status(400).json({ error: 'Invalid candidate ID format' });
         }
 
         const { currentInterviewStep, applicationId } = req.body;
-        if (currentInterviewStep === undefined || isNaN(parseInt(currentInterviewStep))) {
-            return res.status(400).json({ error: 'currentInterviewStep is required and must be a number' });
+        const parsedInterviewStep = parseStrictInteger(currentInterviewStep);
+        if (parsedInterviewStep === null) {
+            return res.status(400).json({ error: 'currentInterviewStep is required and must be an integer' });
         }
-        if (applicationId !== undefined && isNaN(parseInt(applicationId))) {
-            return res.status(400).json({ error: 'applicationId must be a number' });
+
+        let parsedApplicationId: number | undefined;
+        if (applicationId !== undefined) {
+            const parsed = parseStrictInteger(applicationId);
+            if (parsed === null) {
+                return res.status(400).json({ error: 'applicationId must be an integer' });
+            }
+            parsedApplicationId = parsed;
         }
 
         const updatedApplication = await updateCandidateStageService(
             candidateId,
-            parseInt(currentInterviewStep),
-            applicationId !== undefined ? parseInt(applicationId) : undefined
+            parsedInterviewStep,
+            parsedApplicationId
         );
 
         res.json({ message: 'Candidate stage updated successfully', data: updatedApplication });
     } catch (error) {
         if (error instanceof Error) {
-            const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({ error: error.message });
+            switch (error.message) {
+                case 'No applications found for this candidate':
+                case 'Application not found for this candidate':
+                case 'Interview step not found':
+                    return res.status(404).json({ error: error.message });
+                case 'Candidate has multiple applications; applicationId is required':
+                    return res.status(400).json({ error: error.message });
+            }
         }
         res.status(500).json({ error: 'Internal Server Error' });
     }

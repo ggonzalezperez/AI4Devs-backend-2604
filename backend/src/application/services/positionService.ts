@@ -45,8 +45,10 @@ export const getCandidatesByPosition = async (positionId: number) => {
             applicationId: application.id,
             candidateId: application.candidate.id,
             fullName: `${application.candidate.firstName} ${application.candidate.lastName}`,
-            currentInterviewStep: application.interviewStep.id,
-            currentInterviewStepName: application.interviewStep.name,
+            currentInterviewStep: {
+                id: application.interviewStep.id,
+                name: application.interviewStep.name,
+            },
             averageScore,
         };
     });

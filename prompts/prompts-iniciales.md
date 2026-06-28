@@ -1173,8 +1173,8 @@ respuesta de éxito, respuestas de error y códigos HTTP.
 ```
 
 > `GET /positions/:id/candidates` → 200 con
-> `[{ applicationId, candidateId, fullName, currentInterviewStep,
-> currentInterviewStepName, averageScore }]`; `averageScore` = media de los
+> `[{ applicationId, candidateId, fullName,
+> currentInterviewStep: { id, name }, averageScore }]`; `averageScore` = media de los
 > `score` ignorando null, y `null` si no hay entrevistas; 400 id no numérico;
 > 404 posición inexistente.
 > `PUT /candidates/:id/stage` → 200 con la aplicación actualizada.
